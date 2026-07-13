@@ -1,16 +1,29 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TbSearch, TbMovie, TbMoodEmpty, TbCalendar } from "react-icons/tb";
 
 import { movieApi } from "../../api/movie.api";
 import type { SearchMovie } from "../../types/movie";
 import { Button } from "../../components/ui/Button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 const Dashboard = () => {
-  const [search, setSearch] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const query = searchParams.get("search") || "";
+  const [search, setSearch] = useState(query);
   const [movies, setMovies] = useState<SearchMovie[]>([]);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const data = localStorage.getItem("movie-search");
+
+    if (!data) return;
+
+    const parsed = JSON.parse(data);
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMovies(parsed.movies);
+  }, [searchParams]);
 
   const handleSearch = async () => {
     if (!search.trim()) return;
@@ -23,6 +36,13 @@ const Dashboard = () => {
       if (res.success) {
         setMovies(res.data.movies || []);
       }
+      setSearchParams({ search });
+      localStorage.setItem(
+        "movie-search",
+        JSON.stringify({
+          movies: res.data.movies || [],
+        }),
+      );
     } catch (error) {
       console.error(error);
       setMovies([]);

@@ -17,6 +17,7 @@ import {
 
 import { movieApi } from "../../api/movie.api";
 import type { FullMovie } from "../../types/movie";
+import { Button } from "../../components/ui/Button";
 
 const MoviePage = () => {
   const { id } = useParams();
@@ -76,12 +77,13 @@ const MoviePage = () => {
               </p>
             </div>
 
-            <button
+            <Button
               onClick={() => navigate(-1)}
               className="px-4 py-2 rounded-lg border"
+              variant="secondary"
             >
               Go Back
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -136,13 +138,14 @@ const MoviePage = () => {
       <div className="max-w-5xl mx-auto min-h-screen bg-white border-x border-surface-muted">
         {/* Header */}
         <div className="sticky top-0 z-20 bg-white border-b border-surface-muted px-4 md:px-6 py-4">
-          <button
+          <Button
+            variant="secondary"
             onClick={() => navigate(-1)}
             className="flex items-center gap-2 text-sm font-medium hover:opacity-70 transition-opacity"
           >
             <TbArrowLeft size={20} />
             Back
-          </button>
+          </Button>
         </div>
 
         {/* Content */}
