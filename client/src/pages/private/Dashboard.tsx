@@ -1,20 +1,27 @@
 import { useState } from "react";
-import type { searchMovie } from "../../types/movie";
-import { TbSearch } from "react-icons/tb";
+import { TbSearch, TbMovie, TbMoodEmpty, TbCalendar } from "react-icons/tb";
+
 import { movieApi } from "../../api/movie.api";
+import type { SearchMovie } from "../../types/movie";
+import { Button } from "../../components/ui/Button";
+import { useNavigate } from "react-router-dom";
+
 const Dashboard = () => {
   const [search, setSearch] = useState("");
-  const [movies, setMovies] = useState<searchMovie[]>([]);
+  const [movies, setMovies] = useState<SearchMovie[]>([]);
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const handleSearch = async () => {
     if (!search.trim()) return;
 
     try {
       setLoading(true);
+
       const res = await movieApi.searchMovies(search);
+
       if (res.success) {
-        setMovies(res.data.movies);
+        setMovies(res.data.movies || []);
       }
     } catch (error) {
       console.error(error);
@@ -25,70 +32,137 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Search Section */}
-      <div className="rounded-xl border bg-white p-6">
-        <h1 className="mb-4 text-2xl font-bold">Search Movies</h1>
+    <div className="w-full min-h-screen bg-surface-muted/10">
+      <div className="max-w-5xl mx-auto min-h-screen bg-white border-x border-surface-muted">
+        {/* Header */}
+        <div className="sticky top-0 z-10 bg-white border-b border-surface-muted px-4 md:px-6 py-4 flex items-center gap-4">
+          <div className="flex items-center justify-center w-12 md:w-14 aspect-square rounded-full bg-primary text-white text-2xl">
+            <TbMovie />
+          </div>
 
-        <div className="flex gap-3">
-          <input
-            type="text"
-            placeholder="Search movies..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-            className="flex-1 rounded-lg border px-4 py-2 outline-none focus:ring-2 focus:ring-black"
-          />
+          <div>
+            <h1 className="text-xl md:text-3xl font-bold">Movie Search App</h1>
 
-          <button
-            onClick={handleSearch}
-            disabled={loading}
-            className="flex items-center gap-2 rounded-lg bg-black px-5 py-2 text-white"
-          >
-            <TbSearch size={18} />
-            Search
-          </button>
+            <p className="text-xs md:text-base text-foreground-muted">
+              Search and explore movies from OMDB.
+            </p>
+          </div>
         </div>
-      </div>
 
-      {/* Results */}
-      <div>
-        <h2 className="mb-4 text-xl font-semibold">Results</h2>
+        {/* Search Section */}
+        <div className="px-4 md:px-6 py-5 border-b border-surface-muted bg-white">
+          <div className="rounded-xl border border-surface-muted p-4">
+            <div className="flex flex-col sm:flex-row gap-3">
+              <input
+                type="text"
+                placeholder="Search movies..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                className="flex-1 rounded-lg border border-surface-muted px-4 py-3 outline-none focus:ring-2 focus:ring-primary"
+              />
 
-        {loading ? (
-          <div className="text-center py-10">Loading...</div>
-        ) : movies.length === 0 ? (
-          <div className="rounded-xl border bg-white p-10 text-center text-gray-500">
-            Search for a movie to get started.
-          </div>
-        ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {movies.map((movie) => (
-              <div
-                key={movie.imdbID}
-                className="overflow-hidden rounded-xl border bg-white"
+              <Button
+                onClick={handleSearch}
+                disabled={loading}
+                className="flex items-center justify-center gap-2 "
               >
-                <img
-                  src={
-                    movie.Poster !== "N/A"
-                      ? movie.Poster
-                      : "https://placehold.co/400x600?text=No+Image"
-                  }
-                  alt={movie.Title}
-                  className="h-80 w-full object-cover"
-                />
-
-                <div className="p-4">
-                  <h3 className="line-clamp-1 font-semibold">{movie.Title}</h3>
-
-                  <p className="mt-1 text-sm text-gray-500">{movie.Year}</p>
-
-                  <p className="mt-2 text-xs text-gray-400">{movie.imdbID}</p>
-                </div>
-              </div>
-            ))}
+                <TbSearch size={18} />
+                Search
+              </Button>
+            </div>
           </div>
-        )}
+        </div>
+
+        {/* Top Bar */}
+        <div className="px-4 md:px-6 py-4 border-b border-surface-muted flex items-center justify-between">
+          <div>
+            <h2 className="font-semibold">Movies</h2>
+
+            <p className="text-sm text-foreground-muted">
+              {movies.length} result{movies.length !== 1 ? "s" : ""} found
+            </p>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="p-4 md:p-6">
+          {loading ? (
+            <div className="h-80 flex flex-col items-center justify-center gap-3">
+              <div className="h-8 w-8 rounded-full border-b border-primary animate-spin" />
+
+              <p className="text-sm text-foreground-muted">
+                Searching movies...
+              </p>
+            </div>
+          ) : movies.length === 0 ? (
+            <div className="h-80 flex flex-col items-center justify-center gap-4">
+              <div className="flex items-center justify-center w-14 h-14 rounded-full bg-surface-muted">
+                <TbMoodEmpty size={28} />
+              </div>
+
+              <div className="text-center">
+                <h3 className="font-semibold">No Movies Found</h3>
+
+                <p className="text-sm text-foreground-muted mt-1">
+                  Search for a movie to get started.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {movies.map((movie) => (
+                <div
+                  key={movie.imdbID}
+                  className="overflow-hidden rounded-xl border border-surface-muted bg-white "
+                >
+                  <div className="aspect-2/3 overflow-hidden bg-surface-muted">
+                    <img
+                      src={
+                        movie.Poster !== "N/A"
+                          ? movie.Poster
+                          : "https://placehold.co/400x600?text=No+Image"
+                      }
+                      alt={movie.Title}
+                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+
+                  <div className="p-4">
+                    <h3
+                      className="font-semibold text-lg line-clamp-2"
+                      title={movie.Title}
+                    >
+                      {movie.Title}
+                    </h3>
+
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <div className="flex items-center gap-1 text-xs px-2 py-1 rounded-md bg-surface-muted">
+                        <TbCalendar size={14} />
+                        {movie.Year}
+                      </div>
+
+                      {/* <div className="flex items-center gap-1 text-xs px-2 py-1 rounded-md bg-surface-muted">
+                        <TbHash size={14} />
+                        {movie.imdbID}
+                      </div> */}
+                    </div>
+
+                    <Button
+                      variant="secondary"
+                      className="mt-4 w-full"
+                      onClick={() => {
+                        navigate(`/app/movie/${movie.imdbID}`);
+                      }}
+                    >
+                      View Details
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

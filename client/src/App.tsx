@@ -4,7 +4,7 @@ import LoginPage from "./pages/public/LoginPage";
 import RegisterPage from "./pages/public/RegisterPage";
 import { PrivateLayout } from "./routes/PrivateLayout";
 import Dashboard from "./pages/private/Dashboard";
-import Analytics from "./pages/private/Analytics";
+import MoviePage from "./pages/private/MoviePage";
 import { Toaster } from "sonner";
 
 function App() {
@@ -25,7 +25,7 @@ function App() {
         <Route element={<PrivateLayout />}>
           <Route path="app">
             <Route path="dashboard" element={<Dashboard />} />
-            <Route path="analytics" element={<Analytics />} />
+            <Route path="movie/:id" element={<MoviePage />} />
 
             {/* default private route */}
             <Route index element={<Navigate to="dashboard" replace />} />

@@ -17,7 +17,8 @@ export function Button({
 
   const variantStyles = {
     primary: "bg-primary text-white ",
-    secondary: "bg-surface border border-surface-muted text-foreground ",
+    secondary:
+      "bg-surface border border-surface-muted text-foreground hover:bg-surface-muted/40",
     danger: "bg-rose-600 text-white",
     chip: "bg-transparent border border-surface-muted text-foreground-muted hover:text-foreground",
     danger2: "bg-transparent border border-surface-muted text-rose-500 ",

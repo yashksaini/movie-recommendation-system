@@ -1,12 +1,38 @@
-export type searchMovie = {
+export type SearchMovie = {
   Title: string;
   Year: string;
-  imdbRating: string;
   imdbID: string;
   Type: string;
   Poster: string;
 };
 
-export type searchMoviesResponse = {
-  movies: searchMovie[];
+export type SearchMoviesResponse = {
+  movies: SearchMovie[];
+};
+
+export type FullMovie = {
+  Title: string;
+  Year: string;
+  Rated: string;
+  Released: string;
+  Runtime: string;
+  Genre: string;
+  Director: string;
+  Writer: string;
+  Actors: string;
+  Plot: string;
+  Language: string;
+  Country: string;
+  Awards: string;
+  Poster: string;
+  Metascore: string;
+  imdbRating: string;
+  imdbVotes: string;
+  imdbID: string;
+  Type: string;
+  DVD: string;
+};
+
+export type FullMovieResponse = {
+  movie: FullMovie;
 };

@@ -1,7 +1,6 @@
 export type shortMovieResponse = {
   Title: string;
   Year: string;
-  imdbRating: string;
   imdbID: string;
   Type: string;
   Poster: string;
