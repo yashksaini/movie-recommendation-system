@@ -2,10 +2,13 @@ import { ZodObject } from "zod";
 import { Request, Response, NextFunction } from "express";
 import { AppError } from "../utils/ApiError";
 
+type ValidationTarget = "body" | "query" | "params";
+
 export const validate =
-  (schema: ZodObject<any>) =>
+  (schema: ZodObject, target: "body" | "query" | "params" = "body") =>
   (req: Request, res: Response, next: NextFunction) => {
-    const result = schema.safeParse(req.body);
+    const result = schema.safeParse(req[target]);
+
     if (!result.success) {
       return next(
         new AppError(
@@ -14,6 +17,8 @@ export const validate =
         ),
       );
     }
-    req.body = result.data;
+    if (target === "body") {
+      req.body = result.data;
+    }
     next();
   };

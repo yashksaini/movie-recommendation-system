@@ -4,13 +4,14 @@ import { fullMovieResponse, shortMovieResponse } from "../types/movie";
 import { AppError } from "../utils/ApiError";
 import { catchAsync } from "../utils/catchAsync";
 import { Request, Response } from "express";
+import { searchQuerySchema } from "../validations/movie.validation";
 
 export const searchMovieController = catchAsync(
   async (req: Request, res: Response) => {
-    const { query } = req.query;
+    const { query } = searchQuerySchema.parse(req.query);
     const { userId } = (req as any).user;
 
-    const movies = await searchMovies(query as string);
+    const movies = await searchMovies(query);
 
     if (movies.Error) {
       throw new AppError("No movies found", 404);

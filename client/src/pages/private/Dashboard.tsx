@@ -15,6 +15,9 @@ const Dashboard = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (!searchParams.get("search")) {
+      localStorage.removeItem("movie-search");
+    }
     const data = localStorage.getItem("movie-search");
 
     if (!data) return;
