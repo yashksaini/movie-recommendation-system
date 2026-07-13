@@ -1,10 +1,18 @@
 import { useEffect, useState } from "react";
-import { TbSearch, TbMovie, TbMoodEmpty, TbCalendar } from "react-icons/tb";
+import {
+  TbSearch,
+  TbMovie,
+  TbMoodEmpty,
+  TbCalendar,
+  TbLogout2,
+} from "react-icons/tb";
 
 import { movieApi } from "../../api/movie.api";
 import type { SearchMovie } from "../../types/movie";
 import { Button } from "../../components/ui/Button";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { Modal } from "../../components/ui/Modal";
+import { toast } from "sonner";
 
 const Dashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -12,6 +20,7 @@ const Dashboard = () => {
   const [search, setSearch] = useState(query);
   const [movies, setMovies] = useState<SearchMovie[]>([]);
   const [loading, setLoading] = useState(false);
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -53,6 +62,15 @@ const Dashboard = () => {
       setLoading(false);
     }
   };
+  const logout = () => {
+    localStorage.removeItem("token");
+
+    toast.success("Logged out successfully");
+
+    setTimeout(() => {
+      navigate("/login");
+    }, 500);
+  };
 
   return (
     <div className="w-full min-h-screen bg-surface-muted/10">
@@ -65,11 +83,21 @@ const Dashboard = () => {
 
           <div>
             <h1 className="text-xl md:text-3xl font-bold">Movie Search App</h1>
-
-            <p className="text-xs md:text-base text-foreground-muted">
-              Search and explore movies from OMDB.
-            </p>
           </div>
+        </div>
+        <div className="px-4 md:px-6 py-4 border-b border-surface-muted flex items-center justify-between gap-3">
+          <p className="text-sm text-foreground-muted">
+            Search and explore movies from OMDB.
+          </p>
+
+          <Button
+            variant="secondary"
+            onClick={() => setLogoutModalOpen(true)}
+            className="flex items-center gap-2"
+          >
+            <TbLogout2 size={18} />
+            Logout
+          </Button>
         </div>
 
         {/* Search Section */}
@@ -187,6 +215,32 @@ const Dashboard = () => {
           )}
         </div>
       </div>
+      {/* Logout Modal */}
+      <Modal
+        isOpen={logoutModalOpen}
+        onClose={() => setLogoutModalOpen(false)}
+        title="Logout"
+        size="sm"
+      >
+        <div className="space-y-5">
+          <p className="text-foreground-muted">
+            Are you sure you want to logout?
+          </p>
+
+          <div className="flex justify-end gap-3">
+            <Button
+              variant="secondary"
+              onClick={() => setLogoutModalOpen(false)}
+            >
+              Cancel
+            </Button>
+
+            <Button variant="danger" onClick={logout}>
+              Logout
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };
