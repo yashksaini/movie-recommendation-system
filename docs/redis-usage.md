@@ -427,6 +427,14 @@ Responsibilities:
 
 ---
 
+Difference in response time with or without redis
+
+```ts
+2026-07-13T13:24:43.549Z GET 200 /api/movie/tt0372784  693.280 ms (User 1)
+2026-07-13T13:24:43.592Z GET 304 /api/movie/tt0372784  42.675 ms (User 2)
+
+```
+
 # Key Concepts Learned
 
 - Redis Cloud Setup
