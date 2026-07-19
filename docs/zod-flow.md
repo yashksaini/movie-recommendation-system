@@ -1,4 +1,4 @@
-# Zod Validation Middleware (v3)
+# Zod Validation Middleware
 
 ## Step 1: Create Schema
 
